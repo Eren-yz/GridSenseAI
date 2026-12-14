@@ -1,0 +1,3 @@
+# Dashboard-only dependency. The Stage 1 analysis environment is pinned in
+# requirements.txt and is intentionally left unchanged.
+streamlit==1.68.0

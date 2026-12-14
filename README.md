@@ -64,6 +64,35 @@ tables and checksums.
 
 ![Regression residuals](reports/figures/regression_residuals.png)
 
+## Stage 2B: Streamlit dashboard
+
+A lightweight, English-only Streamlit app presents the saved Stage 1 artifacts on
+the same frozen split. It never retrains, tunes a threshold, or generates data;
+declared user inputs are validated, `p1` is derived from the documented power
+identity, and the saved Random Forest pipelines score one record or a validated
+CSV batch.
+
+- **Overview** — dataset provenance, class distribution, saved held-out metrics,
+  model comparison charts, a schematic four-node star-system diagram, and
+  explicit limitations.
+- **Stability Analyzer** — `tau1`-`tau4`, `p2`-`p4`, `g1`-`g4` controls with
+  documented ranges and units, automatic `p1 = -(p2 + p3 + p4)`, predicted class,
+  uncalibrated unstable score, predicted `stab`, sign-rule agreement, explicit
+  zero/boundary handling, presets, reset, and CSV batch scoring with schema,
+  range, sign, and power-balance validation plus CSV export.
+- **Model Analysis** — Stage 1 CV and Stage 2A held-out metrics, confusion
+  matrices, ROC and precision-recall curves, regression residuals, feature
+  importance, boundary-band diagnostics, agreement, and an explanation of the
+  higher error near the boundary.
+
+New files: [`app.py`](app.py), [`src/gridsense/inference.py`](src/gridsense/inference.py),
+[`.streamlit/config.toml`](.streamlit/config.toml),
+[`requirements-app.txt`](requirements-app.txt),
+[`reports/dashboard_report.md`](reports/dashboard_report.md), and
+[`reports/screenshots/`](reports/screenshots).
+
+![Overview](reports/screenshots/overview.png)
+
 ## Dataset
 
 **Electrical Grid Stability Simulated Data**, UCI Machine Learning Repository,
@@ -154,9 +183,15 @@ uv pip install --system-certs --python .venv\Scripts\python.exe -r requirements.
 
 All direct dependency versions are pinned in [`requirements.txt`](requirements.txt)
 and recorded with the installed environment in
-[model_metadata.json](models/model_metadata.json).
+[model_metadata.json](models/model_metadata.json). The dashboard dependency is
+pinned separately in [`requirements-app.txt`](requirements-app.txt) so the
+Stage 1 analysis environment stays unchanged:
 
-## Reproduce Stage 1 and Stage 2A
+```powershell
+uv pip install --python .venv\Scripts\python.exe -r requirements-app.txt
+```
+
+## Reproduce Stage 1, Stage 2A, and the dashboard
 
 From the project root:
 
@@ -177,6 +212,15 @@ metadata. `evaluate_models.py` loads those eight saved pipelines, verifies their
 checksums, evaluates them once on the frozen test rows, and writes the
 evaluation report, result CSVs, figures, and metadata.
 
+Launch the dashboard (after the artifacts above exist):
+
+```powershell
+.venv\Scripts\streamlit.exe run app.py
+```
+
+Open <http://localhost:8501>. Deep links accept `?page=Overview`,
+`?page=Stability%20Analyzer`, and `?page=Model%20Analysis`.
+
 ## Tests
 
 The suite covers dataset schema and integrity, target encoding, explicit target
@@ -185,14 +229,18 @@ preprocessing, model construction, prediction validity, saved-artifact
 integrity, metadata consistency, joblib roundtrip consistency, and Stage 2A
 evaluation consistency (metric reproduction from saved models, boundary-band
 definitions, classifier-regressor agreement, importance and residual checks, and
-output checksums). The current suite has 49 tests, all passing.
+output checksums). It also covers dashboard inference (parameter ranges, power
+balance, zero-boundary handling, batch validation, CSV export, checksum
+verification) and page rendering/interactions through Streamlit's `AppTest`.
+The current suite has 65 tests, all passing.
 
 ## Scope and limitations
 
-Stage 2A ends with the final held-out evaluation. No Streamlit interface or
-GitHub publication is included yet. The dataset is simulation-based and does not
-establish real-world deployment reliability. All code, comments, reports, and
-figures are in English.
+Stage 2B adds the dashboard only; nothing was retrained, retuned, or published to
+GitHub. The dataset is simulation-based: the app evaluates a four-node
+star-system model with fixed coupling and damping, not measurements from a real
+grid. Scores describe the simulated distribution only, and the analyzer output is
+not operational guidance. All code, comments, reports, and figures are in English.
 
 ## Attribution
 
