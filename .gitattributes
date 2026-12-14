@@ -1,0 +1,5 @@
+* text=auto
+data/raw/*.csv -text
+data/raw/*.zip -text
+*.joblib binary
+*.png binary

@@ -1,0 +1,540 @@
+{
+  "stage": "stage_1",
+  "generated_at_utc": "2026-12-14T10:55:45+00:00",
+  "dataset": {
+    "title": "Electrical Grid Stability Simulated Data",
+    "source_url": "https://archive.ics.uci.edu/dataset/471/electrical+grid+stability+simulated+data",
+    "download_url": "https://archive.ics.uci.edu/static/public/471/electrical+grid+stability+simulated+data.zip",
+    "doi": "10.24432/C5PG66",
+    "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+    "raw_zip_sha256": "32eeb20cf1877127aade7c9a76a6ab6f2ff1fdd05270bc591d549f26c7402cad",
+    "raw_csv_sha256": "7afc3154fed9cd65258b3403b60381fe6b0d832bf817a1ea4866395d05a84a83",
+    "raw_csv_path": "data/raw/Data_for_UCI_named.csv",
+    "rows": 10000,
+    "feature_count": 12
+  },
+  "feature_schema": {
+    "features_in_order": [
+      "tau1",
+      "tau2",
+      "tau3",
+      "tau4",
+      "p1",
+      "p2",
+      "p3",
+      "p4",
+      "g1",
+      "g2",
+      "g3",
+      "g4"
+    ],
+    "classification_target": "stabf",
+    "regression_target": "stab",
+    "excluded_from_features": [
+      "stab",
+      "stabf"
+    ],
+    "positive_class": "unstable",
+    "class_encoding": {
+      "stable": 0,
+      "unstable": 1
+    },
+    "target_used_as_input": false,
+    "scaling": "StandardScaler fitted inside the pipelines for logistic_regression and knn only"
+  },
+  "split": {
+    "indices_path": "data/processed/split_indices.json",
+    "indices_sha256": "0c83b02b115a6b10ec86a0aab47442754f189ad4e43a3c0dcac50e0926d8119a",
+    "metadata_path": "data/processed/split_metadata.json",
+    "metadata_sha256": "bf95f9cb79bf0fe3be0c7d064af2410bda11c19d26c73b4b610f89c43ec3b065",
+    "method": "StratifiedShuffleSplit",
+    "random_state": 42,
+    "test_fraction": 0.2,
+    "train_size": 8000,
+    "test_size": 2000,
+    "train_class_counts": {
+      "stable": 2896,
+      "unstable": 5104
+    },
+    "test_class_counts": {
+      "stable": 724,
+      "unstable": 1276
+    },
+    "shared_by_tasks": [
+      "classification",
+      "regression"
+    ],
+    "duplicate_audit": {
+      "duplicate_rows_excess": 0,
+      "rows_in_duplicate_groups": 0,
+      "duplicate_groups": 0,
+      "max_group_size": 1,
+      "conflicting_class_groups": 0,
+      "conflicting_regression_groups": 0,
+      "conflicting_label_groups": 0,
+      "exact_duplicate_all_columns_excess": 0
+    },
+    "held_out_test_used_for_training_or_selection": false
+  },
+  "protocol": {
+    "cv_folds": 5,
+    "cv_method": "StratifiedKFold",
+    "cv_random_state": 42,
+    "cv_stratified_by": "stabf",
+    "classification_primary_metric": "macro_f1",
+    "classification_primary_metric_direction": "higher_is_better",
+    "regression_primary_metric": "rmse",
+    "regression_primary_metric_direction": "lower_is_better",
+    "cv_std": "sample standard deviation across folds (ddof=1)",
+    "training_rows_used": 8000,
+    "test_rows_used": 0,
+    "hyperparameter_selection_scope": "training-only cross-validation",
+    "preprocessing_scope": "fitted inside each pipeline on the current training fold",
+    "target_columns_in_features": false,
+    "same_cv_folds_for_classification_and_regression": true
+  },
+  "random_seeds": {
+    "train_test_split": 42,
+    "cross_validation": 42,
+    "estimators": 42
+  },
+  "environment": {
+    "python_version": "3.12.13",
+    "python_implementation": "CPython",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu_count": 16,
+    "cpu_only": true,
+    "dependency_versions": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "matplotlib": "3.11.2",
+      "seaborn": "0.13.2",
+      "pytest": "9.2.0",
+      "joblib": "1.6.0"
+    }
+  },
+  "execution_times_seconds": {
+    "classification_cv_fit_and_score_total": 17.236581800010754,
+    "regression_cv_fit_and_score_total": 19.357681099994807,
+    "selected_refits_total": 3.1714851000288036,
+    "script_total": 43.83116319999681
+  },
+  "classification": {
+    "selection_metric": "macro_f1",
+    "selection_direction": "higher_is_better",
+    "selected_metric_display_name": "Macro F1",
+    "validation_fold_count": 5,
+    "candidate_count": 13,
+    "selected_by_model": [
+      {
+        "model": "dummy_classifier",
+        "display_name": "Dummy Classifier",
+        "candidate_id": "c01",
+        "params": {},
+        "fixed_params": {
+          "strategy": "prior"
+        },
+        "model_class": "DummyClassifier",
+        "pipeline_steps": [
+          "model"
+        ],
+        "cv_metrics": {
+          "accuracy": {
+            "mean": 0.6380000000000001,
+            "std": 0.00027950849718751743
+          },
+          "balanced_accuracy": {
+            "mean": 0.5,
+            "std": 0.0
+          },
+          "macro_f1": {
+            "mean": 0.3894993752748645,
+            "std": 0.00010419974789646353
+          },
+          "unstable_precision": {
+            "mean": 0.6380000000000001,
+            "std": 0.00027950849718751743
+          },
+          "unstable_recall": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "roc_auc": {
+            "mean": 0.5,
+            "std": 0.0
+          },
+          "average_precision": {
+            "mean": 0.6380000000000001,
+            "std": 0.00027950849718751743
+          }
+        },
+        "cv_fold_count": 5,
+        "cv_fit_seconds_total": 0.011016607284545898,
+        "refit_seconds": 0.0015544999914709479,
+        "artifact": {
+          "path": "models/dummy_classifier.joblib",
+          "sha256": "05ce0c3f28832d955667e947768b347c81d2bedc7023b755b125d121758852cc",
+          "size_bytes": 610
+        }
+      },
+      {
+        "model": "logistic_regression",
+        "display_name": "Logistic Regression",
+        "candidate_id": "c02",
+        "params": {
+          "alpha": 1.0
+        },
+        "fixed_params": {
+          "max_iter": 5000,
+          "random_state": 42
+        },
+        "model_class": "LogisticRegression",
+        "pipeline_steps": [
+          "scaler",
+          "model"
+        ],
+        "cv_metrics": {
+          "accuracy": {
+            "mean": 0.8143749999999998,
+            "std": 0.006860780750031294
+          },
+          "balanced_accuracy": {
+            "mean": 0.7902855262111418,
+            "std": 0.004446377200555086
+          },
+          "macro_f1": {
+            "mean": 0.7952479701186744,
+            "std": 0.005598792622018019
+          },
+          "unstable_precision": {
+            "mean": 0.8390550584513481,
+            "std": 0.006498990555968986
+          },
+          "unstable_recall": {
+            "mean": 0.8775408576750975,
+            "std": 0.019794885900135513
+          },
+          "roc_auc": {
+            "mean": 0.8903879183260954,
+            "std": 0.007438419540055176
+          },
+          "average_precision": {
+            "mean": 0.9326815423287156,
+            "std": 0.004768618427333373
+          }
+        },
+        "cv_fold_count": 5,
+        "cv_fit_seconds_total": 0.023694515228271484,
+        "refit_seconds": 0.014459500001976267,
+        "artifact": {
+          "path": "models/logistic_regression.joblib",
+          "sha256": "5d14938714614ae486f63b1619024e8cf8c73f3ca008061f66f8ec4503c9a267",
+          "size_bytes": 1336
+        }
+      },
+      {
+        "model": "decision_tree",
+        "display_name": "Decision Tree",
+        "candidate_id": "c02",
+        "params": {
+          "max_depth": 12
+        },
+        "fixed_params": {
+          "random_state": 42
+        },
+        "model_class": "DecisionTreeClassifier",
+        "pipeline_steps": [
+          "model"
+        ],
+        "cv_metrics": {
+          "accuracy": {
+            "mean": 0.838875,
+            "std": 0.013135412536346171
+          },
+          "balanced_accuracy": {
+            "mean": 0.8247996125718411,
+            "std": 0.011783840965385865
+          },
+          "macro_f1": {
+            "mean": 0.8253114463381406,
+            "std": 0.013070618915668105
+          },
+          "unstable_precision": {
+            "mean": 0.8723135794183188,
+            "std": 0.009566268667440155
+          },
+          "unstable_recall": {
+            "mean": 0.8757763438382209,
+            "std": 0.02274507799649931
+          },
+          "roc_auc": {
+            "mean": 0.8246434422884489,
+            "std": 0.009840329908256128
+          },
+          "average_precision": {
+            "mean": 0.8439271572225193,
+            "std": 0.006706543433177152
+          }
+        },
+        "cv_fold_count": 5,
+        "cv_fit_seconds_total": 0.2581212520599365,
+        "refit_seconds": 0.12755520001519471,
+        "artifact": {
+          "path": "models/decision_tree.joblib",
+          "sha256": "c26eb08d70bd1150419073953b2cc74802f10637765056b2842b9a0d5eedb0c2",
+          "size_bytes": 22758
+        }
+      },
+      {
+        "model": "knn",
+        "display_name": "K-Nearest Neighbors",
+        "candidate_id": "c02",
+        "params": {
+          "n_neighbors": 15
+        },
+        "fixed_params": {},
+        "model_class": "KNeighborsClassifier",
+        "pipeline_steps": [
+          "scaler",
+          "model"
+        ],
+        "cv_metrics": {
+          "accuracy": {
+            "mean": 0.858125,
+            "std": 0.010048709494258453
+          },
+          "balanced_accuracy": {
+            "mean": 0.8176336396758913,
+            "std": 0.01363072174983403
+          },
+          "macro_f1": {
+            "mean": 0.8351884053878103,
+            "std": 0.0129514502441228
+          },
+          "unstable_precision": {
+            "mean": 0.8379024147970112,
+            "std": 0.011171088627270875
+          },
+          "unstable_recall": {
+            "mean": 0.9643411879933168,
+            "std": 0.0027441575283781304
+          },
+          "roc_auc": {
+            "mean": 0.9460204997111477,
+            "std": 0.0033236837968425234
+          },
+          "average_precision": {
+            "mean": 0.961755214441021,
+            "std": 0.00225405945055958
+          }
+        },
+        "cv_fold_count": 5,
+        "cv_fit_seconds_total": 0.02723240852355957,
+        "refit_seconds": 0.00783919999958016,
+        "artifact": {
+          "path": "models/knn.joblib",
+          "sha256": "68f6ea5f4df58716fef4db690b2012603293bb70f0288ed8e6f4e645c230214b",
+          "size_bytes": 1567114
+        }
+      },
+      {
+        "model": "random_forest",
+        "display_name": "Random Forest",
+        "candidate_id": "c01",
+        "params": {
+          "max_depth": null
+        },
+        "fixed_params": {
+          "n_estimators": 200,
+          "random_state": 42,
+          "n_jobs": -1
+        },
+        "model_class": "RandomForestClassifier",
+        "pipeline_steps": [
+          "model"
+        ],
+        "cv_metrics": {
+          "accuracy": {
+            "mean": 0.9179999999999999,
+            "std": 0.005007806406002551
+          },
+          "balanced_accuracy": {
+            "mean": 0.9042121984720037,
+            "std": 0.0075222473775884945
+          },
+          "macro_f1": {
+            "mean": 0.9098900598779511,
+            "std": 0.005800532714764535
+          },
+          "unstable_precision": {
+            "mean": 0.920391889348525,
+            "std": 0.009730696631735305
+          },
+          "unstable_recall": {
+            "mean": 0.954150678880759,
+            "std": 0.008904900074753284
+          },
+          "roc_auc": {
+            "mean": 0.9782103464100655,
+            "std": 0.003204207907438907
+          },
+          "average_precision": {
+            "mean": 0.9877290046139228,
+            "std": 0.0018935605267551949
+          }
+        },
+        "cv_fold_count": 5,
+        "cv_fit_seconds_total": 2.8220388889312744,
+        "refit_seconds": 0.8004891000164207,
+        "artifact": {
+          "path": "models/random_forest.joblib",
+          "sha256": "48edf84b4124c6929ca5699a401a589fea14832eca5274a55306515f81645270",
+          "size_bytes": 5361524
+        }
+      }
+    ],
+    "best_model_family": "random_forest",
+    "cv_results_file": "reports/classification_cv_results.csv",
+    "cv_fold_results_file": "reports/classification_cv_folds.csv",
+    "comparison_figure": "reports/figures/classification_model_comparison.png"
+  },
+  "regression": {
+    "selection_metric": "rmse",
+    "selection_direction": "lower_is_better",
+    "selected_metric_display_name": "RMSE",
+    "validation_fold_count": 5,
+    "candidate_count": 4,
+    "selected_by_model": [
+      {
+        "model": "dummy_regressor",
+        "display_name": "Dummy Regressor",
+        "candidate_id": "c01",
+        "params": {},
+        "fixed_params": {
+          "strategy": "mean"
+        },
+        "model_class": "DummyRegressor",
+        "pipeline_steps": [
+          "model"
+        ],
+        "cv_metrics": {
+          "mae": {
+            "mean": 0.031222427115637573,
+            "std": 0.0005068146398363307
+          },
+          "rmse": {
+            "mean": 0.03681777750743816,
+            "std": 0.0005469032209060508
+          },
+          "r2": {
+            "mean": -0.0001113568660072506,
+            "std": 0.0001662287199117075
+          }
+        },
+        "cv_fold_count": 5,
+        "cv_fit_seconds_total": 0.013358592987060547,
+        "refit_seconds": 0.0009560000034980476,
+        "artifact": {
+          "path": "models/dummy_regressor.joblib",
+          "sha256": "d3d202853284cf7b80bcff1067820b58e8e9819e209ff7fdd4e1fd6ac9f54c1a",
+          "size_bytes": 544
+        }
+      },
+      {
+        "model": "linear_regression",
+        "display_name": "Linear Regression",
+        "candidate_id": "c01",
+        "params": {},
+        "fixed_params": {},
+        "model_class": "LinearRegression",
+        "pipeline_steps": [
+          "model"
+        ],
+        "cv_metrics": {
+          "mae": {
+            "mean": 0.017356338847203532,
+            "std": 9.490640867780566e-05
+          },
+          "rmse": {
+            "mean": 0.021850619662128184,
+            "std": 0.0002022109384191625
+          },
+          "r2": {
+            "mean": 0.6475921244584855,
+            "std": 0.009839536989098849
+          }
+        },
+        "cv_fold_count": 5,
+        "cv_fit_seconds_total": 0.045514583587646484,
+        "refit_seconds": 0.0025311000063084066,
+        "artifact": {
+          "path": "models/linear_regression.joblib",
+          "sha256": "4d0d01b35d89d55594a26f0597cf16843f74a55203f32261264e2a9ba913fbd0",
+          "size_bytes": 872
+        }
+      },
+      {
+        "model": "random_forest_regressor",
+        "display_name": "Random Forest Regressor",
+        "candidate_id": "c01",
+        "params": {
+          "max_depth": null
+        },
+        "fixed_params": {
+          "n_estimators": 200,
+          "random_state": 42,
+          "n_jobs": -1
+        },
+        "model_class": "RandomForestRegressor",
+        "pipeline_steps": [
+          "model"
+        ],
+        "cv_metrics": {
+          "mae": {
+            "mean": 0.009315822110247219,
+            "std": 0.00027250289929797017
+          },
+          "rmse": {
+            "mean": 0.012122750713678219,
+            "std": 0.0002410652391702004
+          },
+          "r2": {
+            "mean": 0.8915526548603155,
+            "std": 0.003148757210369362
+          }
+        },
+        "cv_fold_count": 5,
+        "cv_fit_seconds_total": 9.57600450515747,
+        "refit_seconds": 2.2161004999943543,
+        "artifact": {
+          "path": "models/random_forest_regressor.joblib",
+          "sha256": "54c12f24935aff9d0a82adc0484d886e549ee3bf9a0f1e9a6b7fbf1084fae824",
+          "size_bytes": 43346899
+        }
+      }
+    ],
+    "best_model_family": "random_forest_regressor",
+    "cv_results_file": "reports/regression_cv_results.csv",
+    "cv_fold_results_file": "reports/regression_cv_folds.csv",
+    "comparison_figure": "reports/figures/regression_model_comparison.png"
+  },
+  "artifact_checksums": {
+    "dummy_classifier": "05ce0c3f28832d955667e947768b347c81d2bedc7023b755b125d121758852cc",
+    "logistic_regression": "5d14938714614ae486f63b1619024e8cf8c73f3ca008061f66f8ec4503c9a267",
+    "decision_tree": "c26eb08d70bd1150419073953b2cc74802f10637765056b2842b9a0d5eedb0c2",
+    "knn": "68f6ea5f4df58716fef4db690b2012603293bb70f0288ed8e6f4e645c230214b",
+    "random_forest": "48edf84b4124c6929ca5699a401a589fea14832eca5274a55306515f81645270",
+    "dummy_regressor": "d3d202853284cf7b80bcff1067820b58e8e9819e209ff7fdd4e1fd6ac9f54c1a",
+    "linear_regression": "4d0d01b35d89d55594a26f0597cf16843f74a55203f32261264e2a9ba913fbd0",
+    "random_forest_regressor": "54c12f24935aff9d0a82adc0484d886e549ee3bf9a0f1e9a6b7fbf1084fae824"
+  },
+  "cv_result_file_checksums": {
+    "reports/classification_cv_results.csv": "7afdc1a1a97afa4fb26d09b35364e68eee8dc7e687605433baf7868b4a88da74",
+    "reports/classification_cv_folds.csv": "7903fd49bee94fc2b4e622c616274fbfbb0689f1ad6378a30911cadb0bb686eb",
+    "reports/regression_cv_results.csv": "a1a40046d398806cbb92401d6219d755eede76e360923cab23e40ef356765500",
+    "reports/regression_cv_folds.csv": "6414641714303721bd2e2bfb170098e8058c277b2dcc634c01c573c125452ed1"
+  },
+  "held_out_test_evaluated": false
+}

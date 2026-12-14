@@ -1,0 +1,264 @@
+{
+  "stage": "stage_1",
+  "audit_generated_at_utc": "2026-12-14T10:54:56+00:00",
+  "title": "Electrical Grid Stability Simulated Data",
+  "uci_dataset_id": 471,
+  "authors": [
+    "Vadim Arzamasov"
+  ],
+  "publication_year": 2018,
+  "doi": "10.24432/C5PG66",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://archive.ics.uci.edu/dataset/471/electrical+grid+stability+simulated+data",
+  "download_url": "https://archive.ics.uci.edu/static/public/471/electrical+grid+stability+simulated+data.zip",
+  "citation": "Arzamasov, V. (2018). Electrical Grid Stability Simulated Data [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5PG66",
+  "methodology_reference": "Schaefer, B., et al. (2016). Taming instabilities in power grid networks by decentralized control. The European Physical Journal Special Topics, 225(3), 569-582.",
+  "files": {
+    "archive": {
+      "path": "data/raw/electrical_grid_stability_simulated_data.zip",
+      "size_bytes": 2418013,
+      "sha256": "32eeb20cf1877127aade7c9a76a6ab6f2ff1fdd05270bc591d549f26c7402cad"
+    },
+    "csv": {
+      "path": "data/raw/Data_for_UCI_named.csv",
+      "size_bytes": 2417871,
+      "sha256": "7afc3154fed9cd65258b3403b60381fe6b0d832bf817a1ea4866395d05a84a83"
+    }
+  },
+  "dimensions": {
+    "rows": 10000,
+    "columns": 14,
+    "features": 12,
+    "target_columns": 2
+  },
+  "columns": {
+    "features": [
+      "tau1",
+      "tau2",
+      "tau3",
+      "tau4",
+      "p1",
+      "p2",
+      "p3",
+      "p4",
+      "g1",
+      "g2",
+      "g3",
+      "g4"
+    ],
+    "targets": [
+      "stab",
+      "stabf"
+    ]
+  },
+  "feature_metadata": {
+    "tau1": {
+      "definition": "Reaction time of the participant; the value for the electricity producer.",
+      "unit": "s",
+      "documented_range": "[0.5, 10] s",
+      "role": "input feature"
+    },
+    "tau2": {
+      "definition": "Reaction time of the participant (consumer node 2).",
+      "unit": "s",
+      "documented_range": "[0.5, 10] s",
+      "role": "input feature"
+    },
+    "tau3": {
+      "definition": "Reaction time of the participant (consumer node 3).",
+      "unit": "s",
+      "documented_range": "[0.5, 10] s",
+      "role": "input feature"
+    },
+    "tau4": {
+      "definition": "Reaction time of the participant (consumer node 4).",
+      "unit": "s",
+      "documented_range": "[0.5, 10] s",
+      "role": "input feature"
+    },
+    "p1": {
+      "definition": "Nominal power produced at the central producer; defined as p1 = abs(p2 + p3 + p4). UCI describes p1 as non-predictive, but it is retained in the 12-feature representation.",
+      "unit": "s^-2 (implied by the UCI p1 formula; variable table lists no unit)",
+      "documented_range": "Derived from p2, p3, p4; not separately bounded",
+      "role": "input feature (documented as non-predictive; retained)"
+    },
+    "p2": {
+      "definition": "Nominal power consumed at consumer node 2.",
+      "unit": "s^-2 (UCI additional information; variable table lists no unit)",
+      "documented_range": "[-0.5, -2] s^-2 (as written in UCI notes)",
+      "role": "input feature"
+    },
+    "p3": {
+      "definition": "Nominal power consumed at consumer node 3.",
+      "unit": "s^-2 (UCI additional information; variable table lists no unit)",
+      "documented_range": "[-0.5, -2] s^-2 (as written in UCI notes)",
+      "role": "input feature"
+    },
+    "p4": {
+      "definition": "Nominal power consumed at consumer node 4.",
+      "unit": "s^-2 (UCI additional information; variable table lists no unit)",
+      "documented_range": "[-0.5, -2] s^-2 (as written in UCI notes)",
+      "role": "input feature"
+    },
+    "g1": {
+      "definition": "Coefficient gamma proportional to price elasticity; the value for the electricity producer.",
+      "unit": "s^-1",
+      "documented_range": "[0.05, 1] s^-1",
+      "role": "input feature"
+    },
+    "g2": {
+      "definition": "Coefficient gamma proportional to price elasticity (consumer node 2).",
+      "unit": "s^-1",
+      "documented_range": "[0.05, 1] s^-1",
+      "role": "input feature"
+    },
+    "g3": {
+      "definition": "Coefficient gamma proportional to price elasticity (consumer node 3).",
+      "unit": "s^-1",
+      "documented_range": "[0.05, 1] s^-1",
+      "role": "input feature"
+    },
+    "g4": {
+      "definition": "Coefficient gamma proportional to price elasticity (consumer node 4).",
+      "unit": "s^-1",
+      "documented_range": "[0.05, 1] s^-1",
+      "role": "input feature"
+    }
+  },
+  "target_metadata": {
+    "stab": {
+      "definition": "Continuous stability target: maximal real part of the characteristic-equation root. A positive value denotes linear instability according to the UCI documentation.",
+      "unit": "Not stated in the UCI variable table",
+      "role": "regression target; forbidden as a classification input"
+    },
+    "stabf": {
+      "definition": "Categorical stability label (stable/unstable) derived from the sign of stab; unstable is the positive classification class.",
+      "unit": "categorical",
+      "role": "classification target; forbidden as a regression input"
+    }
+  },
+  "fixed_simulation_parameters": {
+    "averaging_time": "2 s",
+    "coupling_strength": "8 s^-2",
+    "damping": "0.1 s^-1"
+  },
+  "class_encoding": {
+    "stable": 0,
+    "unstable": 1
+  },
+  "positive_class": "unstable",
+  "class_counts": {
+    "stable": 3620,
+    "unstable": 6380
+  },
+  "class_percentages": {
+    "stable": 36.199999999999996,
+    "unstable": 63.800000000000004
+  },
+  "target_relationship": {
+    "rule": "unstable iff stab > 0; stable otherwise (UCI documentation)",
+    "stab_positive_rows": 6380,
+    "stab_non_positive_rows": 3620,
+    "stab_exact_zero_rows": 0,
+    "label_mismatches": 0
+  },
+  "quality": {
+    "missing_values": 0,
+    "non_finite_values": 0
+  },
+  "power_balance": {
+    "formula": "p1 = abs(p2 + p3 + p4)",
+    "equivalent_identity": "p1 + p2 + p3 + p4 = 0",
+    "max_abs_deviation": 6.217248937900877e-15
+  },
+  "redundancy": {
+    "linear_rank_of_12_features": 11,
+    "full_column_rank": 12,
+    "note": "p1 is algebraically determined by p2, p3, and p4 (rank 11). All 12 inputs are retained because the project fixes the original 12-feature representation."
+  },
+  "duplicate_audit": {
+    "duplicate_rows_excess": 0,
+    "rows_in_duplicate_groups": 0,
+    "duplicate_groups": 0,
+    "max_group_size": 1,
+    "conflicting_class_groups": 0,
+    "conflicting_regression_groups": 0,
+    "conflicting_label_groups": 0,
+    "exact_duplicate_all_columns_excess": 0
+  },
+  "observed_feature_ranges": {
+    "tau1": {
+      "min": 0.500793021360319,
+      "max": 9.99946946943287,
+      "mean": 5.249999930614223,
+      "std": 2.7425483741341625
+    },
+    "tau2": {
+      "min": 0.500141360493773,
+      "max": 9.99983655621537,
+      "mean": 5.250001022042508,
+      "std": 2.7425486737170117
+    },
+    "tau3": {
+      "min": 0.500788152733829,
+      "max": 9.99945000849598,
+      "mean": 5.250003524154421,
+      "std": 2.7425494575854117
+    },
+    "tau4": {
+      "min": 0.500472961226082,
+      "max": 9.99944329731088,
+      "mean": 5.249997064361236,
+      "std": 2.742555529977567
+    },
+    "p1": {
+      "min": 1.58258966481528,
+      "max": 5.8644179596283,
+      "mean": 3.74999995793617,
+      "std": 0.7521601049043642
+    },
+    "p2": {
+      "min": -1.99989095591106,
+      "max": -0.500108275885764,
+      "mean": -1.2500004574399335,
+      "std": 0.43303484993229
+    },
+    "p3": {
+      "min": -1.99994466917731,
+      "max": -0.50007225154374,
+      "mean": -1.249999744447181,
+      "std": 0.4330350963379909
+    },
+    "p4": {
+      "min": -1.99992633173043,
+      "max": -0.500024528740323,
+      "mean": -1.249999756049055,
+      "std": 0.4330349941642478
+    },
+    "g1": {
+      "min": 0.0500093036111293,
+      "max": 0.999937073063054,
+      "mean": 0.5249997888492076,
+      "std": 0.2742555319510568
+    },
+    "g2": {
+      "min": 0.0500531010350864,
+      "max": 0.999944294487435,
+      "mean": 0.5250002583737642,
+      "std": 0.2742549034457492
+    },
+    "g3": {
+      "min": 0.0500536923673214,
+      "max": 0.999981832400081,
+      "mean": 0.5250003398008583,
+      "std": 0.27425481303903576
+    },
+    "g4": {
+      "min": 0.0500284939589759,
+      "max": 0.999930047985306,
+      "mean": 0.5250000906280402,
+      "std": 0.2742548446656049
+    }
+  }
+}

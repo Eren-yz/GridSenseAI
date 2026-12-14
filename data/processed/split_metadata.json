@@ -1,0 +1,42 @@
+{
+  "stage": "stage_1",
+  "created_at_utc": "2026-12-14T10:54:56+00:00",
+  "dataset_sha256": "7afc3154fed9cd65258b3403b60381fe6b0d832bf817a1ea4866395d05a84a83",
+  "n_rows": 10000,
+  "train_size": 8000,
+  "test_size": 2000,
+  "test_fraction": 0.2,
+  "random_state": 42,
+  "method": "StratifiedShuffleSplit",
+  "stratified_by": "stabf",
+  "class_encoding": {
+    "stable": 0,
+    "unstable": 1
+  },
+  "duplicate_audit": {
+    "duplicate_rows_excess": 0,
+    "rows_in_duplicate_groups": 0,
+    "duplicate_groups": 0,
+    "max_group_size": 1,
+    "conflicting_class_groups": 0,
+    "conflicting_regression_groups": 0,
+    "conflicting_label_groups": 0,
+    "exact_duplicate_all_columns_excess": 0
+  },
+  "duplicate_groups_crossing_split": 0,
+  "shared_by_tasks": [
+    "classification",
+    "regression"
+  ],
+  "train_class_counts": {
+    "stable": 2896,
+    "unstable": 5104
+  },
+  "test_class_counts": {
+    "stable": 724,
+    "unstable": 1276
+  },
+  "split_indices_file": "data/processed/split_indices.json",
+  "split_indices_sha256": "0c83b02b115a6b10ec86a0aab47442754f189ad4e43a3c0dcac50e0926d8119a",
+  "held_out_test_used_for_training_or_selection": false
+}
