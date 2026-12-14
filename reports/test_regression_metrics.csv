@@ -1,0 +1,4 @@
+model,display_name,mae,rmse,r2,median_absolute_error,max_absolute_error,mean_residual,std_residual
+dummy_regressor,Dummy Regressor,0.03150711,0.03730239,-0.00003892,0.03028938,0.09371885,0.00023272,0.03731099
+linear_regression,Linear Regression,0.01774509,0.02241369,0.63894755,0.01476634,0.09153932,-0.00026044,0.02241778
+random_forest_regressor,Random Forest Regressor,0.00900729,0.01171290,0.90140102,0.00720158,0.04962073,-0.00001748,0.01171581

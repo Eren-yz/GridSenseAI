@@ -23,6 +23,11 @@ RANDOM_STATE = 42
 TEST_SIZE = 0.2
 CV_FOLDS = 5
 
+# Stage 2A analysis-only definition: a record is near the stability boundary
+# when the continuous target is within this absolute distance of the zero
+# decision boundary (unstable iff stab > 0). It is not a model threshold.
+BOUNDARY_BAND = 0.02
+
 FEATURE_COLUMNS = [
     "tau1",
     "tau2",

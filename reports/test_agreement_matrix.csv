@@ -1,0 +1,16 @@
+classifier,regressor,n_records,n_agree,n_disagree,agreement_rate
+dummy_classifier,dummy_regressor,2000,2000,0,1.00000000
+dummy_classifier,linear_regression,2000,1416,584,0.70800000
+dummy_classifier,random_forest_regressor,2000,1297,703,0.64850000
+logistic_regression,dummy_regressor,2000,1344,656,0.67200000
+logistic_regression,linear_regression,2000,1922,78,0.96100000
+logistic_regression,random_forest_regressor,2000,1655,345,0.82750000
+decision_tree,dummy_regressor,2000,1276,724,0.63800000
+decision_tree,linear_regression,2000,1560,440,0.78000000
+decision_tree,random_forest_regressor,2000,1729,271,0.86450000
+knn,dummy_regressor,2000,1472,528,0.73600000
+knn,linear_regression,2000,1710,290,0.85500000
+knn,random_forest_regressor,2000,1717,283,0.85850000
+random_forest,dummy_regressor,2000,1305,695,0.65250000
+random_forest,linear_regression,2000,1635,365,0.81750000
+random_forest,random_forest_regressor,2000,1902,98,0.95100000

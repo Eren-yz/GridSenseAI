@@ -1,0 +1,9 @@
+task,model,band,n_boundary,n_non_boundary,metric,inside_value,outside_value,ratio
+classification,dummy_classifier,0.02000000,618,1382,error_rate,0.48058252,0.30897250,1.55542166
+classification,logistic_regression,0.02000000,618,1382,error_rate,0.37055016,0.09479016,3.90916278
+classification,decision_tree,0.02000000,618,1382,error_rate,0.32847896,0.07018813,4.67997865
+classification,knn,0.02000000,618,1382,error_rate,0.32200647,0.05571635,5.77938890
+classification,random_forest,0.02000000,618,1382,error_rate,0.20226537,0.00868307,23.29422869
+regression,dummy_regressor,0.02000000,618,1382,mae,0.01600221,0.03844057,0.41628432
+regression,linear_regression,0.02000000,618,1382,mae,0.01546006,0.01876690,0.82379420
+regression,random_forest_regressor,0.02000000,618,1382,mae,0.00809439,0.00941552,0.85968571

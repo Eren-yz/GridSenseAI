@@ -1,0 +1,250 @@
+{
+  "stage": "stage_2a",
+  "generated_at_utc": "2026-12-14T13:17:13+00:00",
+  "protocol": {
+    "evaluation_scope": "single final held-out test evaluation",
+    "test_rows_used": 2000,
+    "test_rows_used_for_training_or_selection": false,
+    "models_retrained": false,
+    "hyperparameters_changed": false,
+    "decision_thresholds_changed": false,
+    "dataset_or_split_modified": false,
+    "models_evaluated": 8,
+    "classification_models": 5,
+    "regression_models": 3,
+    "positive_class": "unstable",
+    "boundary_band": 0.02,
+    "boundary_definition": "analysis-only band of |stab| <= BOUNDARY_BAND around the zero decision boundary; not a model threshold",
+    "permutation_importance_repeats": 10,
+    "permutation_importance_random_state": 42
+  },
+  "test_set": {
+    "n_records": 2000,
+    "class_counts": {
+      "stable": 724,
+      "unstable": 1276
+    },
+    "split_indices_sha256": "0c83b02b115a6b10ec86a0aab47442754f189ad4e43a3c0dcac50e0926d8119a",
+    "split_metadata_sha256": "bf95f9cb79bf0fe3be0c7d064af2410bda11c19d26c73b4b610f89c43ec3b065",
+    "dataset_sha256": "7afc3154fed9cd65258b3403b60381fe6b0d832bf817a1ea4866395d05a84a83",
+    "boundary_records": 618
+  },
+  "model_artifacts_verified": {
+    "dummy_classifier": "05ce0c3f28832d955667e947768b347c81d2bedc7023b755b125d121758852cc",
+    "logistic_regression": "5d14938714614ae486f63b1619024e8cf8c73f3ca008061f66f8ec4503c9a267",
+    "decision_tree": "c26eb08d70bd1150419073953b2cc74802f10637765056b2842b9a0d5eedb0c2",
+    "knn": "68f6ea5f4df58716fef4db690b2012603293bb70f0288ed8e6f4e645c230214b",
+    "random_forest": "48edf84b4124c6929ca5699a401a589fea14832eca5274a55306515f81645270",
+    "dummy_regressor": "d3d202853284cf7b80bcff1067820b58e8e9819e209ff7fdd4e1fd6ac9f54c1a",
+    "linear_regression": "4d0d01b35d89d55594a26f0597cf16843f74a55203f32261264e2a9ba913fbd0",
+    "random_forest_regressor": "54c12f24935aff9d0a82adc0484d886e549ee3bf9a0f1e9a6b7fbf1084fae824"
+  },
+  "classification": {
+    "best_model_family": "random_forest",
+    "selection_reference": "Stage 1 training-CV macro F1",
+    "metrics": [
+      {
+        "model": "dummy_classifier",
+        "display_name": "Dummy Classifier",
+        "accuracy": 0.638,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.3894993894993895,
+        "stable_precision": 0.0,
+        "stable_recall": 0.0,
+        "stable_f1": 0.0,
+        "unstable_precision": 0.638,
+        "unstable_recall": 1.0,
+        "unstable_f1": 0.778998778998779,
+        "roc_auc": 0.5,
+        "average_precision": 0.638,
+        "predicted_unstable_rate": 1.0,
+        "true_negative": 0,
+        "false_positive": 724,
+        "false_negative": 0,
+        "true_positive": 1276
+      },
+      {
+        "model": "logistic_regression",
+        "display_name": "Logistic Regression",
+        "accuracy": 0.82,
+        "balanced_accuracy": 0.7949999134034189,
+        "macro_f1": 0.8008629273149684,
+        "stable_precision": 0.7774390243902439,
+        "stable_recall": 0.7044198895027625,
+        "stable_f1": 0.7391304347826086,
+        "unstable_precision": 0.8407738095238095,
+        "unstable_recall": 0.8855799373040752,
+        "unstable_f1": 0.8625954198473282,
+        "roc_auc": 0.8920454545454546,
+        "average_precision": 0.9345233207351147,
+        "predicted_unstable_rate": 0.672,
+        "true_negative": 510,
+        "false_positive": 214,
+        "false_negative": 146,
+        "true_positive": 1130
+      },
+      {
+        "model": "decision_tree",
+        "display_name": "Decision Tree",
+        "accuracy": 0.85,
+        "balanced_accuracy": 0.8376314103119209,
+        "macro_f1": 0.8376314103119209,
+        "stable_precision": 0.7928176795580111,
+        "stable_recall": 0.7928176795580111,
+        "stable_f1": 0.7928176795580111,
+        "unstable_precision": 0.8824451410658307,
+        "unstable_recall": 0.8824451410658307,
+        "unstable_f1": 0.8824451410658307,
+        "roc_auc": 0.834460892983945,
+        "average_precision": 0.8522394414570614,
+        "predicted_unstable_rate": 0.638,
+        "true_negative": 574,
+        "false_positive": 150,
+        "false_negative": 150,
+        "true_positive": 1126
+      },
+      {
+        "model": "knn",
+        "display_name": "K-Nearest Neighbors",
+        "accuracy": 0.862,
+        "balanced_accuracy": 0.8213425933944127,
+        "macro_f1": 0.8395580172161223,
+        "stable_precision": 0.9242424242424242,
+        "stable_recall": 0.6740331491712708,
+        "stable_f1": 0.7795527156549521,
+        "unstable_precision": 0.8396739130434783,
+        "unstable_recall": 0.9686520376175548,
+        "unstable_f1": 0.8995633187772926,
+        "roc_auc": 0.9526029849841529,
+        "average_precision": 0.9668665726662654,
+        "predicted_unstable_rate": 0.736,
+        "true_negative": 488,
+        "false_positive": 236,
+        "false_negative": 40,
+        "true_positive": 1236
+      },
+      {
+        "model": "random_forest",
+        "display_name": "Random Forest",
+        "accuracy": 0.9315,
+        "balanced_accuracy": 0.9215196834028992,
+        "macro_f1": 0.9251864672694889,
+        "stable_precision": 0.9223021582733812,
+        "stable_recall": 0.8853591160220995,
+        "stable_f1": 0.9034531360112755,
+        "unstable_precision": 0.9363984674329502,
+        "unstable_recall": 0.957680250783699,
+        "unstable_f1": 0.9469197985277025,
+        "roc_auc": 0.9823256377838203,
+        "average_precision": 0.9900328275391668,
+        "predicted_unstable_rate": 0.6525,
+        "true_negative": 641,
+        "false_positive": 83,
+        "false_negative": 54,
+        "true_positive": 1222
+      }
+    ]
+  },
+  "regression": {
+    "best_model_family": "random_forest_regressor",
+    "selection_reference": "Stage 1 training-CV RMSE",
+    "metrics": [
+      {
+        "model": "dummy_regressor",
+        "display_name": "Dummy Regressor",
+        "mae": 0.03150711243080102,
+        "rmse": 0.037302386364322766,
+        "r2": -3.892426035534413e-05,
+        "median_absolute_error": 0.03028937989307615,
+        "max_absolute_error": 0.09371885077940399,
+        "mean_residual": 0.00023272248642473742,
+        "std_residual": 0.03731098931520531
+      },
+      {
+        "model": "linear_regression",
+        "display_name": "Linear Regression",
+        "mae": 0.017745087303793195,
+        "rmse": 0.0224136874589887,
+        "r2": 0.6389475505427669,
+        "median_absolute_error": 0.014766341586768143,
+        "max_absolute_error": 0.09153932057888624,
+        "mean_residual": -0.00026043543367773743,
+        "std_residual": 0.02241777949112643
+      },
+      {
+        "model": "random_forest_regressor",
+        "display_name": "Random Forest Regressor",
+        "mae": 0.009007287930969162,
+        "rmse": 0.011712898352602258,
+        "r2": 0.9014010202838905,
+        "median_absolute_error": 0.007201576669666895,
+        "max_absolute_error": 0.04962072565409522,
+        "mean_residual": -1.7484082156805553e-05,
+        "std_residual": 0.011715814623038577
+      }
+    ]
+  },
+  "feature_importance": {
+    "methods": [
+      "impurity",
+      "absolute_coefficient",
+      "permutation"
+    ],
+    "rows": 156
+  },
+  "boundary_analysis": {
+    "band": 0.02,
+    "records": 618,
+    "rows": 8
+  },
+  "agreement": {
+    "pairs": 15,
+    "pairs_non_dummy": 8,
+    "mean_agreement_all_pairs": 0.798,
+    "mean_agreement_non_dummy": 0.864375,
+    "min_agreement_non_dummy": 0.78,
+    "max_agreement_non_dummy": 0.961
+  },
+  "result_files": {
+    "reports/test_classification_metrics.csv": "3ab27034888a941be7ae92c85a699eed5dca17cadf530d6b9720eba2002766d2",
+    "reports/test_regression_metrics.csv": "d524f4907e86a3c4b52a390ab3eb94cee387865490133c0db441e8c117cb7ab7",
+    "reports/test_feature_importance.csv": "0f7caa1b62dc14064bceda135dd035c9de93b85b0915287cfb8c534fb84a04d7",
+    "reports/test_residual_summary.csv": "5f826e9a66cdcc0b7f4365db23902589a34f33579deca1c7914e3d205dce34c3",
+    "reports/test_boundary_analysis.csv": "d5e61a8159084ec0515c53414aef91342faeb285a82b19f45509e50d76778edd",
+    "reports/test_agreement_matrix.csv": "f9c675999e21d7f1f6b1a0300d790e00455cff659980c4440639fe6477a9d5d4"
+  },
+  "figure_files": {
+    "reports/figures/test_classification_metrics.png": "1403e2a7983dd513043e25e4f7d6715189664999e9ced81340882d19df6329fe",
+    "reports/figures/test_regression_metrics.png": "1021d08b9d706cf46485c627f7869d56202f6998ab790eb51cb2a559b92856dd",
+    "reports/figures/classification_confusion_matrices.png": "7dc9ad767784da17f92f5c60f47cfea14eb91ff048cbf48d3b76d072fb7be442",
+    "reports/figures/test_feature_importance.png": "fdcdf1dbfbedd9f33334b9e170d06f0108f954ee8777d75ee0629e38404d4614",
+    "reports/figures/regression_residuals.png": "b7c763dfc1a378a0ac75342852b42b4dad358ad8900074b35654cfe15b411864",
+    "reports/figures/stability_boundary_errors.png": "ba5354479db4a1010eb03e92075eb505204f0da1bc76b104d1292a4e8fd65185",
+    "reports/figures/classifier_regressor_agreement.png": "0d14e54ee94e05264200a2a5938fa36d38033e51b7321719d7ae42d4af41add6"
+  },
+  "report": {
+    "path": "reports/model_evaluation_report.md",
+    "sha256": "565967a81ce7698eee5b5d75a1dff2dd33fe3bf49c975774d28326b585cc9eec"
+  },
+  "environment": {
+    "python_version": "3.12.13",
+    "python_implementation": "CPython",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu_count": 16,
+    "cpu_only": true,
+    "dependency_versions": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scikit-learn": "1.10.0",
+      "matplotlib": "3.11.2",
+      "seaborn": "0.13.2",
+      "pytest": "9.2.0",
+      "joblib": "1.6.0"
+    }
+  },
+  "execution_times_seconds": {
+    "script_total": 82.19849490001798
+  },
+  "held_out_test_evaluated": true
+}
