@@ -1,0 +1,4 @@
+model,display_name,bias,residual_std,residual_prediction_correlation,residual_on_prediction_slope,mean_residual_pred_negative,mean_residual_pred_nonnegative,mean_residual_q1,mae_q1,count_q1,mean_residual_q2,mae_q2,count_q2,mean_residual_q3,mae_q3,count_q3,mean_residual_q4,mae_q4,count_q4,mean_residual_q5,mae_q5,count_q5
+dummy_regressor,Dummy Regressor,0.00023272,0.03731099,,,,0.00023272,,,0,,,0,,,0,,,0,,,0
+linear_regression,Linear Regression,-0.00026044,0.02241778,0.03333970,0.02569510,-0.00183693,0.00038976,-0.00143654,0.01404045,400,-0.00265387,0.01946447,400,0.00082070,0.02119656,400,0.00043598,0.01964714,400,0.00153155,0.01437682,400
+random_forest_regressor,Random Forest Regressor,-0.00001748,0.01171581,0.32688649,0.12043010,-0.00490026,0.00262908,-0.00574721,0.00959107,400,-0.00338890,0.01078944,400,0.00138999,0.00935118,400,0.00313595,0.00780621,400,0.00452275,0.00749853,400

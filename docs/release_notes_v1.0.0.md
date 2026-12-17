@@ -28,17 +28,19 @@ pipeline from raw-data audit through a validated Streamlit dashboard.
 
 ## Verification
 
-- 65 tests pass in the project environment and in a clean temporary environment
-  built only from `requirements.txt` + `requirements-app.txt`.
-- 38/38 recorded checksums match (dataset archive/CSV, split indices and metadata,
-  eight model artifacts, CV result/fold CSVs, evaluation CSVs, evaluation
-  figures).
+- 85 tests pass in the project environment.
+- 38/38 original artifact checksums match recorded values (dataset, split,
+  eight models, CV files, original evaluation CSVs and figures); the post-audit
+  revision adds post-hoc diagnostic CSVs without modifying the frozen models,
+  dataset, split, or original metric CSVs.
 - Dashboard verified in a real browser at 1440 px and 1024 px: all pages render
   without console errors, presets/reset work, a valid batch scores correctly, an
   out-of-range batch is rejected, and both CSV downloads produce the expected
   files. No horizontal page overflow at 1024 px.
-- Example inference on saved pipelines: heavy damping → stable
-  (`stab −0.0281`, agree); light damping → unstable (`stab +0.0983`, agree).
+- Example inference on saved pipelines (illustrative settings, not simulator
+  runs): Illustrative A (high reaction times, low price elasticity) → stable
+  (`stab -0.0281`, classifier agrees); Illustrative B (low reaction times, high
+  price elasticity) → unstable (`stab +0.0983`, agrees).
 
 ## Installation
 
@@ -61,11 +63,20 @@ Open <http://localhost:8501>. Run the suite with
 
 - **Simulated data only.** The four-node star-system model is not a physical
   simulator. Results do not establish real-world grid reliability and must not be
-  used for operational decisions.
+  used for operational decisions. The 11 free inputs use a stratified uniform
+  design (one value per 1/10,000 range stratum), not simple i.i.d. sampling.
 - The unstable score is **uncalibrated**; 0.5 is the pipeline default and is not
-  presented as a calibrated probability.
-- Classifier–regressor agreement is a sign-rule diagnostic, not ground truth.
-- `p1` is redundant (`p1 = abs(p2 + p3 + p4)`) and kept intentionally.
+  presented as a calibrated probability. Brier, ECE, and bootstrap confidence
+  intervals are post-hoc descriptive diagnostics.
+- Classifier–regressor agreement is a sign-rule diagnostic, not ground truth;
+  performance on disagreements is reported post-hoc.
+- `p1` is redundant (`p1 = -(p2 + p3 + p4)` with negative power inputs), so the
+  12 features have rank 11; raw vs standardized linear coefficients and feature
+  importance are reported separately with collinearity caveats. Fitted models
+  are not invariant to permuting consumers 2–4.
+- Near-zero mean residual does not prove absence of conditional bias; the Random
+  Forest Regressor shows conditional residual structure. Classification error
+  concentrates near `stab = 0`; regression errors do not.
 - Batch scoring is synchronous and capped at 5,000 rows.
 
 ## Licensing

@@ -1,0 +1,4 @@
+model,display_name,boundary_share,mae_inside,mae_outside,max_abs_error_inside,max_abs_error_outside,top10_share_inside_band,corr_abs_error_abs_stab,largest_error_abs_stab,largest_error_inside_band
+dummy_regressor,Dummy Regressor,0.30900000,0.01600221,0.03844057,0.03566623,0.09371885,0.00000000,0.75712146,0.10940321,False
+linear_regression,Linear Regression,0.30900000,0.01546006,0.01876690,0.06168754,0.09153932,0.21500000,0.14236993,0.06870873,False
+random_forest_regressor,Random Forest Regressor,0.30900000,0.00809439,0.00941552,0.03391536,0.04962073,0.20500000,0.12677453,0.08596904,False

@@ -122,12 +122,16 @@ def test_analyzer_parameter_changes_update_the_prediction():
 
 def test_analyzer_scenario_and_reset_buttons():
     app = open_page("Stability Analyzer")
-    button_by_key(app, "scenario_Stable - heavy damping").click()
+    stable_preset = "scenario_Illustrative A: high reaction times, low price elasticity"
+    unstable_preset = "scenario_Illustrative B: low reaction times, high price elasticity"
+    assert all("damping" not in button.key.lower() for button in app.button)
+
+    button_by_key(app, stable_preset).click()
     app.run()
     assert not app.exception
     assert metric_values(app)["Predicted class"] == "Stable"
 
-    button_by_key(app, "scenario_Unstable - light damping").click()
+    button_by_key(app, unstable_preset).click()
     app.run()
     assert metric_values(app)["Predicted class"] == "Unstable"
 
@@ -148,11 +152,43 @@ def test_model_analysis_renders_metrics_curves_and_boundary_explanation():
         "Stability boundary analysis",
         "Classifier-regressor agreement",
     ]
-    assert len(app.dataframe) == 3
+    assert len(app.dataframe) >= 8
     assert len(app.get("table")) == 1
     assert len(app.get("image")) == 7
-    assert len(app.expander) == 1
-    assert any(
-        "Why classification error is higher near the boundary" in item.value
-        for item in app.markdown
+    assert len(app.expander) == 2
+    markdown = "\n".join(
+        [item.value for item in app.markdown] + [item.value for item in app.caption]
     )
+    assert "Why classification error is higher near the boundary" in markdown
+    assert "does not establish the absence of conditional bias" in markdown
+    assert "do not concentrate near the stability boundary" in markdown
+    assert "rank 11" in markdown
+    assert "not permutation invariant" in markdown
+
+
+def test_missing_or_corrupted_models_degrade_gracefully(monkeypatch):
+    import streamlit as st
+
+    import gridsense.inference as inference
+
+    def fail(*args, **kwargs):
+        raise inference.ModelArtifactError("Simulated missing model artifact.")
+
+    monkeypatch.setattr(inference, "load_trusted_pipelines", fail)
+    st.cache_resource.clear()
+    st.cache_data.clear()
+    try:
+        overview = new_app()
+        assert not overview.exception
+        assert not overview.error
+
+        app = open_page("Stability Analyzer")
+        assert not app.exception
+        assert any("Saved model artifacts could not be loaded" in item.value for item in app.error)
+
+        analysis = open_page("Model Analysis")
+        assert not analysis.exception
+        assert any("could not be loaded" in item.value for item in analysis.warning)
+    finally:
+        st.cache_resource.clear()
+        st.cache_data.clear()

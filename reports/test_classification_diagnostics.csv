@@ -1,0 +1,6 @@
+model,display_name,brier_score,brier_reliability,brier_resolution,brier_uncertainty,ece_10bin,mean_predicted_probability
+dummy_classifier,Dummy Classifier,0.23095600,0.00000000,0.00000000,0.23095600,0.00000000,0.63800000
+logistic_regression,Logistic Regression,0.12584509,0.00069738,0.10492980,0.23095600,0.02095568,0.64127970
+decision_tree,Decision Tree,0.14797309,0.02286601,0.10600823,0.23095600,0.14460931,0.63918120
+knn,K-Nearest Neighbors,0.10133111,0.01833550,0.14739397,0.23095600,0.10123333,0.68263333
+random_forest,Random Forest,0.07288340,0.02202657,0.18003694,0.23095600,0.12856000,0.63538500

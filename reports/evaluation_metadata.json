@@ -1,6 +1,6 @@
 {
   "stage": "stage_2a",
-  "generated_at_utc": "2026-12-14T13:17:13+00:00",
+  "generated_at_utc": "2026-12-17T07:43:38+00:00",
   "protocol": {
     "evaluation_scope": "single final held-out test evaluation",
     "test_rows_used": 2000,
@@ -177,9 +177,9 @@
         "mae": 0.009007287930969162,
         "rmse": 0.011712898352602258,
         "r2": 0.9014010202838905,
-        "median_absolute_error": 0.007201576669666895,
+        "median_absolute_error": 0.007201576669666896,
         "max_absolute_error": 0.04962072565409522,
-        "mean_residual": -1.7484082156805553e-05,
+        "mean_residual": -1.748408215680558e-05,
         "std_residual": 0.011715814623038577
       }
     ]
@@ -205,13 +205,73 @@
     "min_agreement_non_dummy": 0.78,
     "max_agreement_non_dummy": 0.961
   },
+  "post_hoc_diagnostics": {
+    "description": "Descriptive test-set diagnostics computed from the same frozen models and predictions; not used for training, tuning, or model selection.",
+    "bootstrap_resamples": 1000,
+    "bootstrap_random_state": 42,
+    "brier_scores": {
+      "dummy_classifier": 0.23095600000000002,
+      "logistic_regression": 0.1258450851708046,
+      "decision_tree": 0.14797308669272624,
+      "knn": 0.10133111111111111,
+      "random_forest": 0.07288340000000001
+    },
+    "ece_10bin": {
+      "dummy_classifier": 0.0,
+      "logistic_regression": 0.020955680517179522,
+      "decision_tree": 0.14460931243843278,
+      "knn": 0.10123333333333334,
+      "random_forest": 0.12855999999999998
+    },
+    "residual_prediction_correlation": {
+      "dummy_regressor": null,
+      "linear_regression": 0.0333396991009507,
+      "random_forest_regressor": 0.32688648909810997
+    },
+    "regression_error_location": {
+      "random_forest_regressor": {
+        "mae_inside": 0.00809438596779307,
+        "mae_outside": 0.009415517607700583,
+        "top10_share_inside_band": 0.205,
+        "largest_error_inside_band": false
+      }
+    },
+    "design_rank_with_intercept": 12,
+    "design_columns_with_intercept": 13,
+    "design_condition_number": 9384580212380552.0,
+    "consumer_permutation": {
+      "permutations": 6,
+      "random_forest_label_flip_rate": 0.04616666666666667,
+      "random_forest_regressor_mean_abs_change": 0.003696498284154604
+    },
+    "sampling_structure": {
+      "design": "stratified uniform design: one value per equal-width range stratum per free input, not simple i.i.d. random sampling",
+      "rows": 10000,
+      "free_inputs": 11,
+      "min_covered_strata": 10000,
+      "max_rows_per_stratum": 1,
+      "max_ks_uniform_distance": 9.999987641373664e-05,
+      "max_abs_pearson_correlation": 0.019817003988304632,
+      "max_abs_spearman_correlation": 0.019818760290187604,
+      "max_abs_lag1_autocorrelation": 0.017083476028902242
+    }
+  },
   "result_files": {
     "reports/test_classification_metrics.csv": "3ab27034888a941be7ae92c85a699eed5dca17cadf530d6b9720eba2002766d2",
     "reports/test_regression_metrics.csv": "d524f4907e86a3c4b52a390ab3eb94cee387865490133c0db441e8c117cb7ab7",
     "reports/test_feature_importance.csv": "0f7caa1b62dc14064bceda135dd035c9de93b85b0915287cfb8c534fb84a04d7",
     "reports/test_residual_summary.csv": "5f826e9a66cdcc0b7f4365db23902589a34f33579deca1c7914e3d205dce34c3",
     "reports/test_boundary_analysis.csv": "d5e61a8159084ec0515c53414aef91342faeb285a82b19f45509e50d76778edd",
-    "reports/test_agreement_matrix.csv": "f9c675999e21d7f1f6b1a0300d790e00455cff659980c4440639fe6477a9d5d4"
+    "reports/test_agreement_matrix.csv": "f9c675999e21d7f1f6b1a0300d790e00455cff659980c4440639fe6477a9d5d4",
+    "reports/test_classification_diagnostics.csv": "8f9b2337267c107c2db467355e6a4c32365e4c94b4f5dfda5640501c034d6a86",
+    "reports/test_calibration_bins.csv": "b75111fe4ecbf8bf46ed4466f8d34dcbfac2416bffdc315c8a499bdce099f059",
+    "reports/test_metric_confidence_intervals.csv": "3d823dde5dc778756a1d65b50ce53bdfe3e2435b01d96940a298aabdbf5d3832",
+    "reports/test_disagreement_performance.csv": "46748f9bd7cd7e617d00cf5dc64468c90f6f67b6a62a817b3bf3729a74f3eb93",
+    "reports/test_residual_conditional.csv": "09c174aee16cb28fffd9f1ee80d6f72cd99c6eb4c3637c5e378597dfb9d8cc3c",
+    "reports/test_regression_error_location.csv": "2bab36fd88ada7316be4af1fa3fa245d817b661475a1a84cfc417f37b29463c6",
+    "reports/test_linear_coefficients.csv": "7bbe018601d62fc499ca0166122597cd827c312b9ff6886f665aaebe97abb549",
+    "reports/test_consumer_permutation.csv": "ed961cbd470a7b4ff23353b507ef1c68a0768dbccfbe67ef1858762f977fad1d",
+    "reports/test_simulation_structure.csv": "b39ce9ea3d904ac7d3c67b977921c090151a6c4dc5fe903299f735c0cf0a5274"
   },
   "figure_files": {
     "reports/figures/test_classification_metrics.png": "1403e2a7983dd513043e25e4f7d6715189664999e9ced81340882d19df6329fe",
@@ -224,7 +284,7 @@
   },
   "report": {
     "path": "reports/model_evaluation_report.md",
-    "sha256": "565967a81ce7698eee5b5d75a1dff2dd33fe3bf49c975774d28326b585cc9eec"
+    "sha256": "f35ea9c17a668beb569916d85996bb4e49a50e5394c0e04677d3cbbc3bbfcb6d"
   },
   "environment": {
     "python_version": "3.12.13",
@@ -244,7 +304,7 @@
     }
   },
   "execution_times_seconds": {
-    "script_total": 82.19849490001798
+    "script_total": 111.29228349999175
   },
   "held_out_test_evaluated": true
 }

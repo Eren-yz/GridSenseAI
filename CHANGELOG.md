@@ -36,11 +36,34 @@ for real-world grid operations.
 - README rewritten around installation, architecture, results, reproducibility,
   licensing, and limitations.
 
+### Corrected in the post-audit revision (2026-12-17)
+
+- Inference labels now come from the classifier's own `predict()` rule so exact
+  0.5 probability ties are handled consistently.
+- Batch CSV import rejects duplicate/empty headers, duplicate columns, booleans,
+  and invalid numeric values; validated feature columns are canonicalized to
+  float64; CSV text exports neutralize spreadsheet formula prefixes.
+- Artifact loading restricts paths to the trusted model directory, requires
+  checksum verification, and reports missing/corrupted artifacts as clear
+  errors without crashing pages. Startup inference computations were removed;
+  pipelines and report tables load only for the page/section that needs them.
+- Scenario names now describe illustrative price-elasticity settings instead of
+  implying physical damping simulations; `g` is documented as a coefficient
+  proportional to price elasticity.
+- Evaluation report and dashboard now distinguish conditional residuals from
+  mean bias, correct the claim that regression errors concentrate near the
+  boundary, separate raw vs standardized linear coefficients, document
+  collinearity/importance limitations, and add clearly labeled post-hoc
+  diagnostics (Brier/calibration, bootstrap CIs, disagreement performance,
+  sampling structure, consumer permutation sensitivity).
+- README simplified; screenshots and reports updated. Focused behavioral
+  regression tests replaced tautological checks.
+
 ### Verified
 
-- 65 tests pass in the project environment and in a clean temporary environment.
-- 38/38 artifact checksums match recorded SHA-256 values (dataset, split, eight
-  models, CV files, evaluation CSVs, figures).
+- 85 tests pass in the project environment.
+- 38/38 original artifact checksums match recorded SHA-256 values; original
+  dataset, split, models, and metric CSVs were not changed by the revision.
 - All three dashboard pages render without console errors at 1440 px and 1024 px.
 - Batch CSV scoring and both CSV downloads work in a real browser.
 - No machine-specific paths, credentials, or secret values are tracked.
@@ -48,7 +71,14 @@ for real-world grid operations.
 ### Known limitations
 
 - All data are simulated; scores do not transfer to real grids.
-- The unstable score is uncalibrated and must not be read as a probability.
-- `p1` is redundant by construction and retained intentionally.
+- The unstable score is uncalibrated; Brier/ECE diagnostics describe this and
+  are post-hoc only.
+- A near-zero mean residual does not prove the absence of conditional bias;
+  classification error concentrates near `stab = 0`, regression errors do not.
+- `p1` is redundant by construction (`rank 11` for 12 features) and retained
+  intentionally; power coefficients/importance are unstable. Fitted models are
+  also sensitive to permuting exchangeable consumers 2–4.
+- The 11 free inputs use a stratified uniform design (one value per 1/10,000
+  range stratum), not simple i.i.d. sampling.
 - Source-code licensing is pending owner approval (MIT recommended); the dataset
   remains CC BY 4.0.

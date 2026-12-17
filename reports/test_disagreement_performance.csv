@@ -1,0 +1,16 @@
+classifier,regressor,n_disagree,n_agree,classifier_correct_on_disagreements,regressor_correct_on_disagreements,classifier_accuracy_on_disagreements,regressor_accuracy_on_disagreements,agreement_accuracy
+dummy_classifier,dummy_regressor,0,2000,0,0,,,0.63800000
+dummy_classifier,linear_regression,584,1416,115,469,0.19691781,0.80308219,0.81991525
+dummy_classifier,random_forest_regressor,703,1297,63,640,0.08961593,0.91038407,0.93523516
+logistic_regression,dummy_regressor,656,1344,510,146,0.77743902,0.22256098,0.84077381
+logistic_regression,linear_regression,78,1922,44,34,0.56410256,0.43589744,0.83038502
+logistic_regression,random_forest_regressor,345,1655,66,279,0.19130435,0.80869565,0.95105740
+decision_tree,dummy_regressor,724,1276,574,150,0.79281768,0.20718232,0.88244514
+decision_tree,linear_regression,440,1560,255,185,0.57954545,0.42045455,0.92628205
+decision_tree,random_forest_regressor,271,1729,59,212,0.21771218,0.78228782,0.94910353
+knn,dummy_regressor,528,1472,488,40,0.92424242,0.07575758,0.83967391
+knn,linear_regression,290,1710,192,98,0.66206897,0.33793103,0.89590643
+knn,random_forest_regressor,283,1717,77,206,0.27208481,0.72791519,0.95923122
+random_forest,dummy_regressor,695,1305,641,54,0.92230216,0.07769784,0.93639847
+random_forest,linear_regression,365,1635,299,66,0.81917808,0.18082192,0.95657492
+random_forest,random_forest_regressor,98,1902,54,44,0.55102041,0.44897959,0.95110410

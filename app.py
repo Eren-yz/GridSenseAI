@@ -30,23 +30,24 @@ from gridsense.config import (  # noqa: E402
     DATASET_METADATA_PATH,
     FEATURE_COLUMNS,
     FIGURES_DIR,
-    MODEL_METADATA_PATH,
-    REGRESSION_TARGET,
 )
 from gridsense.data import (  # noqa: E402
     encode_classification_target,
     extract_features,
     load_raw_dataset,
 )
+from gridsense import inference as inference_module  # noqa: E402
 from gridsense.inference import (  # noqa: E402
     DEFAULT_FREE_VALUES,
     EXAMPLE_SCENARIOS,
     FREE_PARAMETERS,
+    ModelArtifactError,
     PARAMETER_RANGES,
     complete_feature_values,
     default_feature_values,
     predict_batch,
     predict_record,
+    read_batch_csv,
     results_to_csv_bytes,
     validate_batch_frame,
     validate_features,
@@ -118,85 +119,59 @@ def inject_style() -> None:
 
 
 @st.cache_resource(show_spinner=False)
-def load_pipelines() -> dict[str, dict[str, object]]:
-    """Load checksum-verified local pipelines once per server process."""
-    from gridsense.inference import load_trusted_pipelines
-
-    return load_trusted_pipelines()
+def load_pipelines(selection: str = "all") -> tuple[dict | None, str | None]:
+    """Load only the checksum-verified pipelines one page or section needs."""
+    options: dict[str, dict[str, set[str] | None] | None] = {
+        "all": None,
+        "analyzer": {
+            "classification": {"random_forest"},
+            "regression": {"random_forest_regressor"},
+        },
+        "curves": {"classification": None},
+    }
+    try:
+        return inference_module.load_trusted_pipelines(only=options[selection]), None
+    except ModelArtifactError as exc:
+        return None, str(exc)
 
 
 @st.cache_data(show_spinner=False)
-def load_artifacts() -> dict:
-    """Read saved reports and compute test-set predictions from saved models."""
-    pipelines = load_pipelines()
-    dataset_metadata = json.loads(
-        DATASET_METADATA_PATH.read_text(encoding="utf-8")
-    )
-    model_metadata = json.loads(MODEL_METADATA_PATH.read_text(encoding="utf-8"))
-    evaluation_metadata = json.loads(
-        (REPORTS_DIR / "evaluation_metadata.json").read_text(encoding="utf-8")
-    )
+def load_metadata() -> dict:
+    """Read stored metadata only; no model or dataset is loaded at startup."""
+    return {
+        "dataset_metadata": json.loads(
+            DATASET_METADATA_PATH.read_text(encoding="utf-8")
+        ),
+        "evaluation_metadata": json.loads(
+            (REPORTS_DIR / "evaluation_metadata.json").read_text(encoding="utf-8")
+        ),
+    }
 
+
+@st.cache_data(show_spinner=False)
+def read_report(name: str) -> pd.DataFrame:
+    """Read one stored evaluation CSV on demand for the section that uses it."""
+    return pd.read_csv(REPORTS_DIR / name)
+
+
+@st.cache_data(show_spinner=False)
+def load_curve_artifacts() -> dict:
+    """Compute frozen-model classifier scores for the Model Analysis curves only."""
+    pipelines, error = load_pipelines("curves")
+    if pipelines is None:
+        return {"error": error, "y_class": None, "classification_scores": {}}
     df = load_raw_dataset()
-    _, test_idx, split_metadata = load_split_artifacts()
+    _, test_idx, _ = load_split_artifacts()
     test_frame = df.iloc[test_idx].reset_index(drop=True)
     features = extract_features(test_frame)
     y_class = encode_classification_target(
         test_frame[CLASSIFICATION_TARGET]
     ).to_numpy()
-    y_stab = test_frame[REGRESSION_TARGET].to_numpy(dtype=float)
-
-    classification_scores = {}
-    classification_labels = {}
-    for name, pipeline in pipelines["classification"].items():
-        probabilities = pipeline.predict_proba(features)[:, 1]
-        classification_scores[name] = probabilities
-        classification_labels[name] = (probabilities >= 0.5).astype(int)
-
-    regression_predictions = {
-        name: pipeline.predict(features)
-        for name, pipeline in pipelines["regression"].items()
+    scores = {
+        name: pipeline.predict_proba(features)[:, 1]
+        for name, pipeline in pipelines["classification"].items()
     }
-
-    return {
-        "dataset_metadata": dataset_metadata,
-        "model_metadata": model_metadata,
-        "evaluation_metadata": evaluation_metadata,
-        "split_metadata": split_metadata,
-        "test_frames": {
-            "classification": pd.read_csv(
-                REPORTS_DIR / "test_classification_metrics.csv"
-            ),
-            "regression": pd.read_csv(
-                REPORTS_DIR / "test_regression_metrics.csv"
-            ),
-            "importance": pd.read_csv(
-                REPORTS_DIR / "test_feature_importance.csv"
-            ),
-            "boundary": pd.read_csv(
-                REPORTS_DIR / "test_boundary_analysis.csv"
-            ),
-            "agreement": pd.read_csv(
-                REPORTS_DIR / "test_agreement_matrix.csv"
-            ),
-            "residuals": pd.read_csv(
-                REPORTS_DIR / "test_residual_summary.csv"
-            ),
-        },
-        "cv_frames": {
-            "classification": pd.read_csv(
-                REPORTS_DIR / "classification_cv_results.csv"
-            ),
-            "regression": pd.read_csv(
-                REPORTS_DIR / "regression_cv_results.csv"
-            ),
-        },
-        "y_class": y_class,
-        "y_stab": y_stab,
-        "classification_scores": classification_scores,
-        "classification_labels": classification_labels,
-        "regression_predictions": regression_predictions,
-    }
+    return {"error": None, "y_class": y_class, "classification_scores": scores}
 
 
 def style_axes(ax) -> None:
@@ -323,8 +298,8 @@ def comparison_figure(frame: pd.DataFrame, metric: str, title: str, better: str)
 def render_overview(data: dict) -> None:
     dataset = data["dataset_metadata"]
     evaluation = data["evaluation_metadata"]
-    classification = data["test_frames"]["classification"]
-    regression = data["test_frames"]["regression"]
+    classification = read_report("test_classification_metrics.csv")
+    regression = read_report("test_regression_metrics.csv")
 
     best_clf = classification.sort_values("macro_f1", ascending=False).iloc[0]
     best_reg = regression.sort_values("rmse").iloc[0]
@@ -459,14 +434,23 @@ def render_overview(data: dict) -> None:
 - Simulated data only: generated by a four-node star-system model with fixed
   parameters ({dataset['fixed_simulation_parameters']['coupling_strength']} coupling,
   {dataset['fixed_simulation_parameters']['damping']} damping). Not measurements
-  from a real grid.
+  from a real grid. The inputs `g1`–`g4` are coefficients proportional to price
+  elasticity; damping and coupling are fixed simulation constants and are not
+  input features.
 - `stab` is the maximal real part of the characteristic-equation root. The
-  label rule is unstable iff `stab > 0`.
-- The dashboard displays saved predictions and stored evaluation results. It
+  label rule is unstable iff `stab > 0`. Each free input spans its documented
+  range in a stratified uniform design (one value per 1/10,000 range stratum),
+  not simple i.i.d. random draws; rows have no serial ordering.
+- The dashboard displays saved predictions and stored post-hoc diagnostics. It
   contains no simulator, no retraining, and no threshold tuning.
 - Scores on the simulated distribution do not establish real-world reliability,
   and the analyzer output is not operational guidance.
-- `p1` is redundant by construction (`p1 = abs(p2 + p3 + p4)`) but is retained.
+- `p1` is redundant by construction (`p1 = abs(p2 + p3 + p4)`; with negative
+  `p2`–`p4` it is an exact linear combination). Correlated power features make
+  individual linear coefficients and permutation importance unstable.
+- Consumers 2–4 are exchangeable in the simulated star, but the fitted models
+  are not permutation invariant; permuting consumer columns changes predictions.
+  Full diagnostics are in `reports/model_evaluation_report.md`.
         """
     )
 
@@ -476,7 +460,9 @@ def analyzer_widgets() -> dict[str, float]:
     st.subheader("Parameters")
     st.caption(
         "Ranges follow the UCI documentation. tau in s, p in s^-2, g in s^-1. "
-        "p1 is derived and not editable."
+        "g is a coefficient proportional to price elasticity (higher g = more "
+        "elastic response); damping and coupling are fixed simulation constants, "
+        "not input features. p1 is derived and not editable."
     )
     columns = st.columns(3)
     values: dict[str, float] = {}
@@ -515,7 +501,11 @@ def load_scenario(name: str) -> None:
 
 
 def render_analyzer() -> None:
-    pipelines = load_pipelines()
+    pipelines, error = load_pipelines("analyzer")
+    if pipelines is None:
+        st.error(f"Saved model artifacts could not be loaded: {error}")
+        st.info("The analyzer requires intact checksum-verified model files.")
+        return
     classifier = pipelines["classification"]["random_forest"]
     regressor = pipelines["regression"]["random_forest_regressor"]
 
@@ -532,14 +522,16 @@ def render_analyzer() -> None:
     )
     st.caption(
         "The unstable score is an uncalibrated class probability from the saved "
-        "model. The decision rule is 0.5 and is not tuned in this dashboard."
+        "model. Class labels follow the pipeline's own predict() rule; no "
+        "threshold is tuned in this dashboard."
     )
 
     control_columns = st.columns([3, 1])
     with control_columns[0]:
         free_values = analyzer_widgets()
     with control_columns[1]:
-        st.markdown("**Presets**")
+        st.markdown("**Illustrative presets**")
+        st.caption("Input settings only; not simulator runs.")
         for label in EXAMPLE_SCENARIOS:
             st.button(
                 label,
@@ -609,10 +601,10 @@ def render_analyzer() -> None:
             f"{abs(values['p1'] + values['p2'] + values['p3'] + values['p4']):.2e}"
         )
 
-    render_batch_section()
+    render_batch_section(pipelines)
 
 
-def render_batch_section() -> None:
+def render_batch_section(pipelines: dict[str, dict[str, object]]) -> None:
     st.divider()
     st.subheader("Batch CSV inference")
     st.caption(
@@ -620,10 +612,9 @@ def render_batch_section() -> None:
         "Target columns are rejected. p1 must satisfy "
         "p1 = abs(p2 + p3 + p4). Up to 5,000 rows."
     )
-    pipelines = load_pipelines()
+
     classifier = pipelines["classification"]["random_forest"]
     regressor = pipelines["regression"]["random_forest_regressor"]
-
     template = pd.DataFrame([default_feature_values()], columns=FEATURE_COLUMNS)
     st.download_button(
         "Download CSV template",
@@ -638,9 +629,9 @@ def render_batch_section() -> None:
         return
 
     try:
-        frame = pd.read_csv(uploaded)
+        frame = read_batch_csv(uploaded)
     except Exception as exc:  # pragma: no cover - depends on uploaded bytes
-        st.error(f"Could not read the CSV file: {exc}")
+        st.error(f"The batch CSV could not be read: {exc}")
         return
 
     errors = validate_batch_frame(frame)
@@ -737,20 +728,27 @@ def importance_figure(importance: pd.DataFrame) -> plt.Figure:
     return figure
 
 
-def render_model_analysis(data: dict) -> None:
+def render_model_analysis(data: dict, curves: dict) -> None:
     evaluation = data["evaluation_metadata"]
-    classification = data["test_frames"]["classification"]
-    regression = data["test_frames"]["regression"]
-    importance = data["test_frames"]["importance"]
-    boundary = data["test_frames"]["boundary"]
+    classification = read_report("test_classification_metrics.csv")
+    regression = read_report("test_regression_metrics.csv")
+    importance = read_report("test_feature_importance.csv")
+    boundary = read_report("test_boundary_analysis.csv")
+    classification_diag = read_report("test_classification_diagnostics.csv")
+    confidence_intervals = read_report("test_metric_confidence_intervals.csv")
+    disagreement = read_report("test_disagreement_performance.csv")
+    residual_conditional = read_report("test_residual_conditional.csv")
+    error_location = read_report("test_regression_error_location.csv")
+    linear_coefficients = read_report("test_linear_coefficients.csv")
+    consumer_permutation = read_report("test_consumer_permutation.csv")
 
     st.markdown(
         """
         <div class="hero">
           <span class="badge">Held-out analysis</span>
           <h1>Model Analysis</h1>
-          <p>Stored metrics and diagnostics for the eight saved pipelines on the
-          frozen test partition.</p>
+          <p>Stored metrics and post-hoc diagnostics for the saved pipelines on
+          the frozen test partition.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -787,8 +785,44 @@ def render_model_analysis(data: dict) -> None:
     )
     st.dataframe(table, hide_index=True, width="stretch")
 
+    calibration_view = classification_diag[
+        [
+            "display_name",
+            "brier_score",
+            "ece_10bin",
+            "mean_predicted_probability",
+        ]
+    ].rename(
+        columns={
+            "display_name": "Model",
+            "brier_score": "Brier score",
+            "ece_10bin": "ECE (10 equal-width bins)",
+            "mean_predicted_probability": "Mean predicted unstable score",
+        }
+    )
+    classification_ci = confidence_intervals.loc[
+        confidence_intervals["task"] == "classification"
+    ].copy()
+    classification_ci["Estimate [95% CI]"] = classification_ci.apply(
+        lambda row: (
+            f"{row['estimate']:.4f} "
+            f"[{row['ci_low']:.4f}, {row['ci_high']:.4f}]"
+        ),
+        axis=1,
+    )
+    ci_view = classification_ci.pivot(
+        index="display_name", columns="metric", values="Estimate [95% CI]"
+    ).reset_index()
+    with st.expander("Post-hoc test-set diagnostics: Brier, calibration, 95% CIs"):
+        st.caption(
+            "Descriptive diagnostics computed from frozen test-set predictions; "
+            "no model, threshold, or feature was changed or selected from them."
+        )
+        st.dataframe(calibration_view, hide_index=True, width="stretch")
+        st.dataframe(ci_view, hide_index=True, width="stretch")
+
     with st.expander("Training-CV metrics (Stage 1)"):
-        cv = data["cv_frames"]["classification"][
+        cv = read_report("classification_cv_results.csv")[
             ["model", "candidate_id", "macro_f1_mean", "macro_f1_std", "roc_auc_mean"]
         ].rename(
             columns={
@@ -807,14 +841,20 @@ def render_model_analysis(data: dict) -> None:
     )
 
     curve_columns = st.columns(2)
-    with curve_columns[0]:
-        figure = curve_figure(data, "roc")
-        st.pyplot(figure)
-        plt.close(figure)
-    with curve_columns[1]:
-        figure = curve_figure(data, "pr")
-        st.pyplot(figure)
-        plt.close(figure)
+    if curves.get("error"):
+        st.warning(
+            f"Saved classification artifacts could not be loaded for the curves: "
+            f"{curves['error']}"
+        )
+    else:
+        with curve_columns[0]:
+            figure = curve_figure(curves, "roc")
+            st.pyplot(figure)
+            plt.close(figure)
+        with curve_columns[1]:
+            figure = curve_figure(curves, "pr")
+            st.pyplot(figure)
+            plt.close(figure)
 
     st.subheader("Regression metrics and residuals")
     regression_table = regression[
@@ -835,14 +875,95 @@ def render_model_analysis(data: dict) -> None:
         caption="Random Forest Regressor: predicted vs actual and residual distribution",
     )
 
+    conditional_view = residual_conditional[
+        [
+            "display_name",
+            "bias",
+            "residual_prediction_correlation",
+            "residual_on_prediction_slope",
+            "mean_residual_q1",
+            "mean_residual_q3",
+            "mean_residual_q5",
+        ]
+    ].rename(
+        columns={
+            "display_name": "Model",
+            "bias": "Mean residual",
+            "residual_prediction_correlation": "Corr(resid, pred)",
+            "residual_on_prediction_slope": "Slope resid~pred",
+            "mean_residual_q1": "Mean resid Q1 pred",
+            "mean_residual_q3": "Mean resid Q3 pred",
+            "mean_residual_q5": "Mean resid Q5 pred",
+        }
+    )
+    st.markdown(
+        "**Conditional residuals (post-hoc).** A near-zero mean residual does not "
+        "establish the absence of conditional bias. Grouping the same frozen "
+        "test-set predictions by prediction quintile (Q1 lowest to Q5 highest) "
+        "shows systematic under- and over-prediction for the Random Forest "
+        "Regressor despite its near-zero mean residual."
+    )
+    st.dataframe(conditional_view, hide_index=True, width="stretch")
+
+    error_view = error_location[
+        [
+            "display_name",
+            "mae_inside",
+            "mae_outside",
+            "top10_share_inside_band",
+            "max_abs_error_inside",
+            "max_abs_error_outside",
+        ]
+    ].rename(
+        columns={
+            "display_name": "Model",
+            "mae_inside": "MAE inside band",
+            "mae_outside": "MAE outside band",
+            "top10_share_inside_band": "Share of top 10% errors inside band",
+            "max_abs_error_inside": "Max abs error inside",
+            "max_abs_error_outside": "Max abs error outside",
+        }
+    )
+    st.markdown(
+        "**Where do the largest regression errors sit?** Contrary to a common "
+        "misreading, they do not concentrate near the stability boundary: for "
+        "the Random Forest Regressor, MAE is lower inside the band than outside, "
+        "the largest absolute error lies outside it, and a smaller share of the "
+        "top 10% errors falls inside the band than the band's share of records."
+    )
+    st.dataframe(error_view, hide_index=True, width="stretch")
+
     st.subheader("Feature importance")
     st.caption(
         "Permutation importance measured on held-out records; native impurity "
-        "and linear coefficients are stored in test_feature_importance.csv."
+        "and absolute coefficients are stored in test_feature_importance.csv. "
+        "Importance is descriptive only: no feature was removed or selected. "
+        "Correlated features share credit and permutation can create unrealistic "
+        "feature combinations."
     )
     figure = importance_figure(importance)
     st.pyplot(figure)
     plt.close(figure)
+
+    coefficient_view = linear_coefficients[
+        ["feature", "raw_coefficient", "standardized_coefficient"]
+    ].rename(
+        columns={
+            "feature": "Feature",
+            "raw_coefficient": "Raw coefficient (stab per input unit)",
+            "standardized_coefficient": "Standardized coefficient (stab SD per feature SD)",
+        }
+    )
+    st.markdown(
+        "**Linear Regression: raw vs standardized coefficients.** Raw "
+        "coefficients depend on feature units and cannot be compared directly "
+        "across `tau`, `p`, and `g`. Because all `p2`–`p4` are negative, "
+        "`p1 = -(p2 + p3 + p4)` is an exact linear combination, so the individual "
+        "power coefficients are not separately identifiable and the 12-feature "
+        "design has rank 11. Permutation importance for correlated power features "
+        "is correspondingly unstable and splits credit among them."
+    )
+    st.dataframe(coefficient_view, hide_index=True, width="stretch")
 
     st.subheader("Stability boundary analysis")
     st.markdown(
@@ -884,17 +1005,19 @@ def render_model_analysis(data: dict) -> None:
 **Why classification error is higher near the boundary.** The simulated
 continuous target is concentrated around zero: about
 {boundary.loc[boundary['task'] == 'classification', 'n_boundary'].iloc[0] / evaluation['test_set']['n_records']:.1%}
-of held-out records fall inside `|stab| <= {BOUNDARY_BAND}`. A regression error of
-only a few thousandths of a `stab` unit can therefore move a record across the
-zero sign boundary, and tiny physical differences separate stable from unstable
-configurations. A classifier must place that sign boundary exactly, so its error
-rate is many times higher inside the band (for Random Forest,
+of held-out records fall inside `|stab| <= {BOUNDARY_BAND}`. A small regression
+error of a few thousandths of a `stab` unit can therefore move a record across
+the zero sign boundary, so a classifier must place that sign boundary exactly.
+Its error rate is much higher inside the band (for Random Forest,
 {boundary.loc[(boundary['task'] == 'classification') & (boundary['model'] == 'random_forest'), 'inside_value'].iloc[0]:.3f}
 inside vs
 {boundary.loc[(boundary['task'] == 'classification') & (boundary['model'] == 'random_forest'), 'outside_value'].iloc[0]:.3f}
-outside). Regression error, in contrast, stays small in absolute terms because
-the target itself is small there; it is the *class* that becomes unstable, not
-the continuous prediction.
+outside). **Regression error does not follow that pattern**: for Random Forest
+the MAE inside the band is
+{error_location.loc[error_location['model'] == 'random_forest_regressor', 'mae_inside'].iloc[0]:.4f}
+versus
+{error_location.loc[error_location['model'] == 'random_forest_regressor', 'mae_outside'].iloc[0]:.4f}
+outside, and the largest absolute residuals occur away from the boundary.
         """
     )
 
@@ -907,6 +1030,58 @@ the continuous prediction.
         "Dummy baseline models agree trivially and are excluded from the "
         "aggregate summary in the evaluation report."
     )
+    non_dummy_disagreement = disagreement.loc[
+        ~disagreement["classifier"].str.startswith("dummy")
+        & ~disagreement["regressor"].str.startswith("dummy")
+    ].copy()
+    disagreement_view = non_dummy_disagreement[
+        [
+            "classifier",
+            "regressor",
+            "n_disagree",
+            "classifier_accuracy_on_disagreements",
+            "regressor_accuracy_on_disagreements",
+        ]
+    ].rename(
+        columns={
+            "classifier": "Classifier",
+            "regressor": "Regressor",
+            "n_disagree": "Disagreements",
+            "classifier_accuracy_on_disagreements": "Classifier accuracy on disagreements",
+            "regressor_accuracy_on_disagreements": "Regressor accuracy on disagreements",
+        }
+    )
+    st.markdown(
+        "**Disagreement performance (post-hoc).** On records where the classifier "
+        "label and the regressor sign rule disagree, these are the respective "
+        "accuracies against the held-out `stabf` label. This describes the frozen "
+        "models only and is not used for selection."
+    )
+    st.dataframe(disagreement_view, hide_index=True, width="stretch")
+
+    permutation_summary = (
+        consumer_permutation.groupby(["task", "model"])[
+            ["mean_abs_change", "label_flip_rate", "sign_flip_rate"]
+        ]
+        .mean()
+        .reset_index()
+        .rename(
+            columns={
+                "task": "Task",
+                "model": "Model",
+                "mean_abs_change": "Mean |change| (6 consumer permutations)",
+                "label_flip_rate": "Mean label flip rate",
+                "sign_flip_rate": "Mean sign flip rate",
+            }
+        )
+    )
+    st.caption(
+        "Consumer permutation sensitivity: the simulated star is symmetric among "
+        "consumers 2–4, yet permuting those columns changes frozen-model outputs "
+        "(mean over all six permutations). The models are not permutation "
+        "invariant, so individual consumer labels should not be read physically."
+    )
+    st.dataframe(permutation_summary, hide_index=True, width="stretch")
 
 
 def initial_page() -> str:
@@ -917,7 +1092,7 @@ def initial_page() -> str:
 
 def main() -> None:
     inject_style()
-    data = load_artifacts()
+    data = load_metadata()
 
     st.sidebar.markdown("## ⚡ GridSense AI")
     page = st.sidebar.radio(
@@ -942,7 +1117,7 @@ def main() -> None:
     elif page == "Stability Analyzer":
         render_analyzer()
     else:
-        render_model_analysis(data)
+        render_model_analysis(data, load_curve_artifacts())
 
 
 if __name__ == "__main__":
