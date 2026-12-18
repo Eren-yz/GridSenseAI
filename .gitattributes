@@ -3,3 +3,9 @@ data/raw/*.csv -text
 data/raw/*.zip -text
 *.joblib binary
 *.png binary
+
+# Match frozen SHA-256 digests on all platforms.
+data/processed/*.json text eol=crlf
+reports/*.csv text eol=crlf
+reports/*.json text eol=crlf
+models/model_metadata.json text eol=crlf
