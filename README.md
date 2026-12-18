@@ -214,9 +214,7 @@ Ubuntu with Python 3.12; it only tests and publishes nothing.
 
 - **Dataset:** CC BY 4.0; attribution to Vadim Arzamasov (2018) is provided
   above and in `reports/dataset_metadata.json`. No ownership is claimed.
-- **Source code:** no licence selected yet. The maintainer recommends MIT
-  pending owner approval. Until a `LICENSE` file is approved, no licence rights
-  are granted. No copyright holder is invented.
+- **Source code:** [MIT License](LICENSE).
 
 ## Attribution
 

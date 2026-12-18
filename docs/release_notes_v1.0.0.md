@@ -83,9 +83,7 @@ Open <http://localhost:8501>. Run the suite with
 
 - Dataset: CC BY 4.0, attributed to Vadim Arzamasov (2018); redistributed under
   the same licence with no ownership claim.
-- Source code: no licence selected yet. The maintainer recommends MIT, pending
-  owner approval. No `LICENSE` file or copyright holder is asserted in this
-  release.
+- Source code: [MIT License](../LICENSE).
 
 ## Not included
 

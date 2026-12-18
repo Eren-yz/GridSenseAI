@@ -80,5 +80,4 @@ for real-world grid operations.
   also sensitive to permuting exchangeable consumers 2–4.
 - The 11 free inputs use a stratified uniform design (one value per 1/10,000
   range stratum), not simple i.i.d. sampling.
-- Source-code licensing is pending owner approval (MIT recommended); the dataset
-  remains CC BY 4.0.
+- Source code is licensed under MIT. The dataset remains CC BY 4.0.
