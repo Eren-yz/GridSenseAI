@@ -9,3 +9,4 @@ data/processed/*.json text eol=crlf
 reports/*.csv text eol=crlf
 reports/*.json text eol=crlf
 models/model_metadata.json text eol=crlf
+reports/model_evaluation_report.md text eol=crlf
